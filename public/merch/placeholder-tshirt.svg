@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" fill="#1a1d1b"/>
+  <g fill="none" stroke="#4a504d" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M140 90 L100 110 L60 170 L110 200 L110 320 L290 320 L290 200 L340 170 L300 110 L260 90 C245 118 155 118 140 90 Z"/>
+  </g>
+  <g fill="#40805a" opacity="0.85">
+    <circle cx="200" cy="215" r="28"/>
+  </g>
+  <text x="200" y="222" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="28" fill="#0d0f0e">VJ</text>
+</svg>

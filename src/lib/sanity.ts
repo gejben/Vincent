@@ -78,7 +78,24 @@ export async function getSiteSettings() {
       contactEmail,
       pressImages,
       documentaryVideo,
-      youtubeVideos
+      youtubeVideos,
+      bandcampUrl
+    }
+  `);
+}
+
+export async function getMerchProducts() {
+  if (!client) return [];
+  return client.fetch(`
+    *[_type == "merchProduct"] | order(coalesce(sortOrder, 999) asc, title asc) {
+      _id,
+      title,
+      category,
+      image,
+      price,
+      description,
+      bandcampUrl,
+      status
     }
   `);
 }
