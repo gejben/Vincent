@@ -12,6 +12,7 @@ Logga in här: https://vincent-jedselius.sanity.studio/
 Spelning        → Listan med kommande och tidigare spelningar
 Släpp           → Diskografi-sektionen (skivor, singlar, EP:s)
 Texter (skiva)  → Texter-sidan (låttexter grupperade per skiva)
+Merch           → Merch-sidan (tröjor, kepsar, skivor – köp sker via Bandcamp)
 Inställningar   → Allt annat: hero-bild, biografi, YouTube-klipp, dokumentärvideo, kontaktmail, pressbilder
 
 
@@ -112,6 +113,41 @@ Kontakt-email
 
 Pressbilder
   Högupplösta bilder som kan laddas ner av press. Lägg till flera genom att klicka "Add item".
+
+Bandcamp-shop (länk)
+  Länken till din Bandcamp-sida. Visas som "Se hela shoppen på Bandcamp" längst ner på Merch-sidan.
+
+
+5. MERCH
+--------
+
+Klicka på "Merch" i vänstermenyn. Varje dokument är en produkt. Själva köpet sker på Bandcamp –
+hemsidan visar bara upp produkterna snyggt och skickar besökaren vidare när de klickar "Köp".
+
+Så här hänger det ihop:
+  1. Lägg först upp produkten på Bandcamp (under Merch på din artistsida) med pris, storlekar och frakt.
+  2. Kopiera länken till produktens Bandcamp-sida.
+  3. Skapa produkten i Sanity och klistra in länken.
+
+Lägga till en produkt:
+  1. Klicka "Create new"
+  2. Fyll i:
+     - Produktnamn — t.ex. "T-shirt – Bergslagen"
+     - Kategori — Kläder, Accessoarer, Skiva/Vinyl eller Övrigt
+     - Produktbild — helst kvadratisk, minst 1200×1200 px, produkten i fokus
+     - Pris (kr) — samma pris som på Bandcamp
+     - Kort beskrivning — material, passform, vad som ingår (valfritt)
+     - Bandcamp-länk — länken till produktens sida på Bandcamp
+     - Status — "Till salu", "Kommer snart" eller "Slutsåld"
+     - Sortering — lägre tal visas först (valfritt)
+  3. Klicka "Publish"
+
+Status styr hur produkten visas:
+  - Till salu      → grön "Köp via Bandcamp"-knapp
+  - Kommer snart   → gul etikett; finns Bandcamp-länk visas "Förbeställ på Bandcamp", annars en inaktiv knapp
+  - Slutsåld       → produkten tonas ner och knappen blir inaktiv. Ta bort produkten helt om den inte kommer tillbaka.
+
+Produkter som är till salu visas alltid före kommande och slutsålda.
 
 
 VIKTIGT ATT VETA

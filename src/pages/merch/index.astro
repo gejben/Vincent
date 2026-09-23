@@ -1,0 +1,175 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getProducts, categoryLabels, formatPrice } from "../../data/merch";
+import { getSiteSettings } from "../../lib/sanity";
+
+const products = await getProducts();
+
+let settings: any = null;
+try {
+  settings = await getSiteSettings();
+} catch (e) {
+  console.warn("Sanity fetch failed for site settings — no Bandcamp shop link.");
+}
+const shopUrl: string | undefined = settings?.bandcampUrl || undefined;
+
+// Produkter som går att köpa visas först, sedan kommande och slutsålda
+const available = products.filter((p) => p.status === "available");
+const others = products.filter((p) => p.status !== "available");
+const sorted = [...available, ...others];
+---
+
+<Layout
+  title="Merch — Vincent Jedselius"
+  description="Tröjor, kepsar och skivor från Vincent Jedselius. Köp tryggt via Bandcamp."
+>
+  <section class="pt-36 pb-24 px-6">
+    <div class="max-w-[var(--container-max)] mx-auto">
+      <h1 class="text-4xl md:text-5xl font-heading font-bold mb-4 text-center">
+        Merch
+      </h1>
+      <p class="text-center text-charcoal-600 text-sm mb-16 tracking-wide uppercase">
+        Tröjor, kepsar &amp; skivor
+      </p>
+
+      {sorted.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+          {sorted.map((product) => {
+            const isSoldOut = product.status === "soldOut";
+            const isComing = product.status === "coming";
+            const canBuy = !isSoldOut && !isComing && !!product.bandcampUrl;
+
+            return (
+              <article
+                class:list={[
+                  "group flex flex-col rounded-lg border border-charcoal-800 bg-charcoal-900/40 overflow-hidden transition-colors duration-200",
+                  isSoldOut ? "opacity-70" : "hover:border-forest-700",
+                ]}
+              >
+                <div class="relative aspect-square overflow-hidden bg-charcoal-900">
+                  {product.imageUrl ? (
+                    <img
+                      src={product.imageUrl}
+                      alt={product.title}
+                      width="900"
+                      height="900"
+                      loading="lazy"
+                      class:list={[
+                        "w-full h-full object-cover transition-transform duration-500",
+                        isSoldOut ? "grayscale" : "group-hover:scale-105",
+                      ]}
+                    />
+                  ) : (
+                    <div class="w-full h-full flex items-center justify-center text-charcoal-600 text-sm italic">
+                      Bild kommer
+                    </div>
+                  )}
+
+                  {isSoldOut && (
+                    <span class="absolute top-4 left-4 px-3 py-1 text-xs font-bold uppercase tracking-wider bg-rust/90 text-bone-100 rounded-full">
+                      Slutsåld
+                    </span>
+                  )}
+                  {isComing && (
+                    <span class="absolute top-4 left-4 px-3 py-1 text-xs font-bold uppercase tracking-wider bg-gold/90 text-charcoal-950 rounded-full">
+                      Kommer snart
+                    </span>
+                  )}
+                </div>
+
+                <div class="flex flex-col flex-1 p-6">
+                  <p class="text-xs font-bold tracking-wider text-forest-500 uppercase mb-2">
+                    {categoryLabels[product.category] ?? categoryLabels.other}
+                  </p>
+                  <div class="flex items-baseline justify-between gap-4 mb-3">
+                    <h2 class="text-xl font-heading font-bold text-bone-100">{product.title}</h2>
+                    {product.price != null && (
+                      <span class="shrink-0 text-lg font-semibold text-bone-200">{formatPrice(product.price)}</span>
+                    )}
+                  </div>
+                  {product.description && (
+                    <p class="text-sm text-bone-300/80 leading-relaxed mb-6">{product.description}</p>
+                  )}
+
+                  <div class="mt-auto">
+                    {canBuy ? (
+                      <a
+                        href={product.bandcampUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex w-full items-center justify-center gap-2 px-6 py-3 bg-forest-700 hover:bg-forest-600 text-bone-100 rounded-full text-xs font-bold uppercase tracking-wider transition-colors"
+                      >
+                        Köp via Bandcamp
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5h5m0 0v5m0-5L10 14M19 14v5a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1h5" />
+                        </svg>
+                      </a>
+                    ) : isComing && product.bandcampUrl ? (
+                      <a
+                        href={product.bandcampUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex w-full items-center justify-center gap-2 px-6 py-3 border border-gold/60 text-gold hover:bg-gold/10 rounded-full text-xs font-bold uppercase tracking-wider transition-colors"
+                      >
+                        Förbeställ på Bandcamp
+                      </a>
+                    ) : (
+                      <span
+                        class="inline-flex w-full items-center justify-center px-6 py-3 border border-charcoal-800 text-charcoal-600 rounded-full text-xs font-bold uppercase tracking-wider cursor-not-allowed"
+                        aria-disabled="true"
+                      >
+                        {isSoldOut ? "Slutsåld" : "Kommer snart"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <p class="text-center text-bone-300/50 text-lg italic">
+          Inga produkter just nu. Håll utkik!
+        </p>
+      )}
+
+      <!-- Så funkar det -->
+      <div class="max-w-3xl mx-auto mt-24">
+        <h2 class="text-2xl font-heading font-bold mb-10 text-center text-bone-100">Så funkar det</h2>
+        <ol class="grid sm:grid-cols-3 gap-8 text-center">
+          <li>
+            <div class="mx-auto w-10 h-10 rounded-full bg-forest-700 text-bone-100 font-heading font-bold flex items-center justify-center mb-4">1</div>
+            <h3 class="text-base font-semibold text-bone-100 mb-2">Välj här</h3>
+            <p class="text-sm text-bone-300/80 leading-relaxed">Hitta det du vill ha och klicka på köp.</p>
+          </li>
+          <li>
+            <div class="mx-auto w-10 h-10 rounded-full bg-forest-700 text-bone-100 font-heading font-bold flex items-center justify-center mb-4">2</div>
+            <h3 class="text-base font-semibold text-bone-100 mb-2">Betala på Bandcamp</h3>
+            <p class="text-sm text-bone-300/80 leading-relaxed">Du skickas till Bandcamp som hanterar kassa, kort och PayPal tryggt.</p>
+          </li>
+          <li>
+            <div class="mx-auto w-10 h-10 rounded-full bg-forest-700 text-bone-100 font-heading font-bold flex items-center justify-center mb-4">3</div>
+            <h3 class="text-base font-semibold text-bone-100 mb-2">Skickas hem</h3>
+            <p class="text-sm text-bone-300/80 leading-relaxed">Paketet packas och postas direkt från Bergslagen.</p>
+          </li>
+        </ol>
+
+        {shopUrl && (
+          <p class="mt-12 text-center">
+            <a
+              href={shopUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 text-sm text-bone-300/60 hover:text-forest-500 transition-colors"
+            >
+              Se hela shoppen på Bandcamp
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </a>
+          </p>
+        )}
+      </div>
+    </div>
+  </section>
+</Layout>

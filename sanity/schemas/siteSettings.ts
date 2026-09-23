@@ -38,5 +38,6 @@ export default {
       ],
       description: "High-resolution images for press downloads.",
     },
+    { name: "bandcampUrl", title: "Bandcamp shop URL", type: "url" },
   ],
 };

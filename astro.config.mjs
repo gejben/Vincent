@@ -14,5 +14,9 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  integrations: [react(), sitemap()]
+  integrations: [
+    react(),
+    // /merch/ är ännu inte länkad från menyn – håll den utanför sitemap tills den lanseras
+    sitemap({ filter: (page) => !page.includes('/merch/') }),
+  ]
 });

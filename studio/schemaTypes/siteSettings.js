@@ -62,5 +62,11 @@ export default defineType({
         },
       ],
     }),
+    defineField({
+      name: 'bandcampUrl',
+      title: 'Bandcamp-shop (länk)',
+      type: 'url',
+      description: 'Länk till din Bandcamp-sida. Visas som "Se hela shoppen" på Merch-sidan.',
+    }),
   ],
 })
