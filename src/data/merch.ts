@@ -1,5 +1,5 @@
-// Fallback-data för merch-sidan, samma struktur som merchProduct-dokumenten i Sanity.
-// Används när CMS:et är tomt eller inte svarar (samma mönster som texter-sidan).
+// Merch-produkter från Sanity (merchProduct-dokument), mappade till en enkel form för sidan.
+// Till skillnad från texter-sidan finns ingen fallback-data: är CMS:et tomt visas en tom sida.
 
 import { getMerchProducts, urlFor } from "../lib/sanity";
 
@@ -53,50 +53,7 @@ export async function getProducts(): Promise<MerchProduct[]> {
         }));
     }
   } catch (e) {
-    console.warn("Sanity fetch failed for merch — using fallback content.");
+    console.warn("Sanity fetch failed for merch — showing empty page.");
   }
-  return fallbackProducts;
+  return [];
 }
-
-// Exempelprodukter för utkastet. Byts ut mot riktiga produkter i Sanity.
-export const fallbackProducts: MerchProduct[] = [
-  {
-    id: "tshirt-bergslagen",
-    title: "T-shirt – Bergslagen",
-    category: "apparel",
-    imageUrl: "/merch/placeholder-tshirt.svg",
-    price: 299,
-    description: "Svart t-shirt i ekologisk bomull med tryck på bröstet. Unisex, S–XXL.",
-    bandcampUrl: "https://bandcamp.com",
-    status: "available",
-  },
-  {
-    id: "keps-logo",
-    title: "Keps – Logo",
-    category: "accessory",
-    imageUrl: "/merch/placeholder-cap.svg",
-    price: 249,
-    description: "Mörkgrön keps med broderad logga. Justerbar i nacken.",
-    bandcampUrl: "https://bandcamp.com",
-    status: "available",
-  },
-  {
-    id: "tshirt-66an",
-    title: "T-shirt – 66an",
-    category: "apparel",
-    imageUrl: "/merch/placeholder-tshirt.svg",
-    price: 299,
-    description: "Benvit t-shirt med texten från 66an på ryggen.",
-    bandcampUrl: "https://bandcamp.com",
-    status: "soldOut",
-  },
-  {
-    id: "vinyl",
-    title: "Vinyl – Kommande skiva",
-    category: "record",
-    imageUrl: "/merch/placeholder-vinyl.svg",
-    price: 349,
-    description: "12\" vinyl, 180 g. Släpps senare i år – förbeställning öppnar på Bandcamp.",
-    status: "coming",
-  },
-];
