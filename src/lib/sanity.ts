@@ -25,10 +25,11 @@ export function urlFor(source: any) {
 
 // ── GROQ Queries ──
 
+// Hämtar alla spelningar, både kommande och passerade — sidan avgör själv vilka som visas.
 export async function getTourDates() {
   if (!client) return [];
   return client.fetch(`
-    *[_type == "tourDate" && date >= now()] | order(date asc) {
+    *[_type == "tourDate"] | order(date asc) {
       _id,
       date,
       venue,

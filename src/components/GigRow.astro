@@ -1,0 +1,84 @@
+---
+import { showWhenPast } from "../lib/gigs";
+
+interface Props {
+  gig: any;
+  past?: boolean;
+}
+
+const { gig, past = false } = Astro.props;
+
+const d = new Date(gig.date);
+const day = d.toLocaleDateString("sv-SE", { day: "numeric" });
+const month = d.toLocaleDateString("sv-SE", { month: "short" }).toUpperCase();
+
+const isSoldOut = gig.isSoldOut;
+const isCancelled = gig.status === "Cancelled";
+const isPostponed = gig.status === "Postponed";
+---
+
+<div
+  data-gig-date={gig.date}
+  data-gig-no-past={showWhenPast(gig) ? undefined : ""}
+  class:list={[
+    "gig-row flex items-center gap-6 p-5 rounded-lg border border-charcoal-800 transition-colors duration-200",
+    isCancelled ? "opacity-50" : "hover:border-forest-700 hover:bg-charcoal-900/50",
+    past && "gig-past",
+  ]}
+>
+  <div class="text-center shrink-0 w-14">
+    <div class="text-xs font-bold tracking-wider text-forest-500">{month}</div>
+    <div class="text-2xl font-heading font-bold">{day}</div>
+  </div>
+
+  <div class="gig-text flex-1 min-w-0">
+    <h3 class={`font-semibold text-bone-100 ${isCancelled ? "line-through" : ""}`}>
+      {gig.venue}
+      {gig.note && <span class="text-sm font-normal text-charcoal-600 ml-2">({gig.note})</span>}
+    </h3>
+    {gig.city && <p class="text-sm text-charcoal-600">{gig.city}</p>}
+  </div>
+
+  <div class="shrink-0">
+    {isSoldOut ? (
+      <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-rust/20 text-rust rounded-full">
+        Slutsålt
+      </span>
+    ) : isCancelled ? (
+      <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-charcoal-800 text-charcoal-600 rounded-full">
+        Inställt
+      </span>
+    ) : isPostponed ? (
+      <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-gold/20 text-gold rounded-full">
+        Uppskjutet
+      </span>
+    ) : gig.ticketUrl ? (
+      <a
+        href={gig.ticketUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-forest-700 hover:bg-forest-600 text-bone-100 rounded-full transition-colors"
+      >
+        Biljetter
+      </a>
+    ) : null}
+  </div>
+</div>
+
+<style>
+  /* Genomförda spelningar: nedtonade och överstrukna. Klassen sätts vid bygget,
+     eller av skriptet i index.astro när en spelning passerat efter senaste bygget. */
+  .gig-past {
+    opacity: 0.6;
+  }
+  .gig-past:hover {
+    border-color: var(--color-charcoal-800);
+    background-color: transparent;
+  }
+  .gig-past .gig-text {
+    text-decoration: line-through;
+  }
+  .gig-past a {
+    display: none;
+  }
+</style>

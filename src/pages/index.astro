@@ -3,6 +3,10 @@ import Layout from "../layouts/Layout.astro";
 import SocialIcons from "../components/SocialIcons.astro";
 import { getTourDates, getDiscography, getSiteSettings, urlFor } from "../lib/sanity";
 import { PortableText } from "@portabletext/react";
+import GigRow from "../components/GigRow.astro";
+import { dayString, gigDay, showWhenPast, MAX_PAST_GIGS } from "../lib/gigs";
+
+const today = dayString(new Date());
 
 // ── Fetch CMS data at build time (SSG) ──
 let tourDates: any[] = [];
@@ -43,10 +47,14 @@ const fallbackTourDates = [
   { date: "2026-08-04", venue: "Västervåla kyrka", city: "Västervåla" },
 ];
 
-const now = new Date();
-const upcomingFallbackDates = fallbackTourDates.filter(
-  (gig) => new Date(gig.date) >= now
-);
+// Kommande spelningar först (närmast i tid överst), därefter de tio senaste som
+// redan varit (senaste överst) — överstrukna, så att det syns att Vincent har varit igång.
+const allGigs: any[] = tourDates.length > 0 ? tourDates : fallbackTourDates;
+const upcomingGigs = allGigs.filter((gig) => gigDay(gig.date) >= today);
+const pastGigs = allGigs
+  .filter((gig) => gigDay(gig.date) < today && showWhenPast(gig))
+  .reverse()
+  .slice(0, MAX_PAST_GIGS);
 
 // ── Fallback releases (from current site) ──
 // Spotify embed URLs: /embed/track/ID or /embed/album/ID with dark theme
@@ -93,16 +101,9 @@ function getSpotifyEmbedUrl(url: string) {
   return url.replace("open.spotify.com/", "open.spotify.com/embed/") + "?theme=0";
 }
 
-function formatDateShort(dateStr: string) {
-  const d = new Date(dateStr);
-  return {
-    day: d.toLocaleDateString("sv-SE", { day: "numeric" }),
-    month: d.toLocaleDateString("sv-SE", { month: "short" }).toUpperCase(),
-  };
-}
 
 // ── Strukturerad data (JSON-LD) för Google: artist + kommande spelningar ──
-const gigsForSchema = tourDates.length > 0 ? tourDates : upcomingFallbackDates;
+const gigsForSchema = upcomingGigs;
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "MusicGroup",
@@ -188,109 +189,55 @@ const structuredData = {
       </h2>
       <p class="text-center text-charcoal-600 text-sm mb-12 tracking-wide uppercase">Turné 2026</p>
 
-      {/* CMS tour dates */}
-      {tourDates.length > 0 ? (
-        <div class="space-y-3 max-w-2xl mx-auto">
-          {tourDates.map((gig: any) => {
-            const dateInfo = formatDateShort(gig.date);
-            const isSoldOut = gig.isSoldOut;
-            const isCancelled = gig.status === "Cancelled";
-            const isPostponed = gig.status === "Postponed";
-
-            return (
-              <div
-                data-gig-date={gig.date}
-                class={`flex items-center gap-6 p-5 rounded-lg border transition-colors duration-200
-                  ${isCancelled ? "border-charcoal-800 opacity-50" : "border-charcoal-800 hover:border-forest-700 hover:bg-charcoal-900/50"}`}
-              >
-                <div class="text-center shrink-0 w-14">
-                  <div class="text-xs font-bold tracking-wider text-forest-500">{dateInfo.month}</div>
-                  <div class="text-2xl font-heading font-bold">{dateInfo.day}</div>
-                </div>
-
-                <div class="flex-1 min-w-0">
-                  <h3 class={`font-semibold text-bone-100 ${isCancelled ? "line-through" : ""}`}>
-                    {gig.venue}
-                  </h3>
-                  <p class="text-sm text-charcoal-600">{gig.city}</p>
-                </div>
-
-                <div class="shrink-0">
-                  {isSoldOut ? (
-                    <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-rust/20 text-rust rounded-full">
-                      Slutsålt
-                    </span>
-                  ) : isCancelled ? (
-                    <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-charcoal-800 text-charcoal-600 rounded-full">
-                      Inställt
-                    </span>
-                  ) : isPostponed ? (
-                    <span class="px-3 py-1 text-xs font-bold uppercase tracking-wider bg-gold/20 text-gold rounded-full">
-                      Uppskjutet
-                    </span>
-                  ) : gig.ticketUrl ? (
-                    <a
-                      href={gig.ticketUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="px-4 py-2 text-xs font-bold uppercase tracking-wider bg-forest-700 hover:bg-forest-600 text-bone-100 rounded-full transition-colors"
-                    >
-                      Biljetter
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : upcomingFallbackDates.length > 0 ? (
-        /* Fallback tour dates (hardcoded) */
-        <div class="space-y-3 max-w-2xl mx-auto">
-          {upcomingFallbackDates.map((gig) => {
-            const dateInfo = formatDateShort(gig.date);
-            return (
-              <div data-gig-date={gig.date} class="flex items-center gap-6 p-5 rounded-lg border border-charcoal-800 hover:border-forest-700 hover:bg-charcoal-900/50 transition-colors duration-200">
-                <div class="text-center shrink-0 w-14">
-                  <div class="text-xs font-bold tracking-wider text-forest-500">{dateInfo.month}</div>
-                  <div class="text-2xl font-heading font-bold">{dateInfo.day}</div>
-                </div>
-                <div class="flex-1 min-w-0">
-                  <h3 class="font-semibold text-bone-100">
-                    {gig.venue}
-                    {gig.note && <span class="text-sm font-normal text-charcoal-600 ml-2">({gig.note})</span>}
-                  </h3>
-                  {gig.city && <p class="text-sm text-charcoal-600">{gig.city}</p>}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
+      {/* Kommande spelningar */}
+      <div id="gig-upcoming" class="space-y-3 max-w-2xl mx-auto">
+        {upcomingGigs.map((gig) => <GigRow gig={gig} />)}
+      </div>
 
       {/* Visas när det inte finns några kommande spelningar (server- eller klientside) */}
       <p
         id="inga-spelningar"
         class:list={[
-          "text-center text-bone-300/50 text-lg italic",
-          (tourDates.length > 0 || upcomingFallbackDates.length > 0) && "hidden",
+          "text-center text-bone-300/50 text-lg italic mb-8",
+          upcomingGigs.length > 0 && "hidden",
         ]}
       >
         Inga kommande spelningar just nu. Håll utkik!
       </p>
+
+      {/* Redan genomförda spelningar — överstrukna, efter de kommande */}
+      <div id="gig-past" class="space-y-3 max-w-2xl mx-auto mt-3">
+        {pastGigs.map((gig) => <GigRow gig={gig} past />)}
+      </div>
     </div>
   </section>
 
-  <!-- Sajten är statiskt byggd — dölj spelningar som hunnit passera sedan senaste bygget -->
+  <!-- Sajten är statiskt byggd — flytta spelningar som hunnit passera sedan senaste bygget -->
   <script>
-    // Jämför som ISO-datumsträngar (YYYY-MM-DD) — robust mot tidszoner
-    const now = new Date();
-    const pad = (n: number) => String(n).padStart(2, "0");
-    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-    document.querySelectorAll<HTMLElement>("[data-gig-date]").forEach((el) => {
-      const gigDate = (el.dataset.gigDate ?? "").slice(0, 10);
-      if (gigDate && gigDate < today) el.remove();
+    import { dayString, gigDay, MAX_PAST_GIGS } from "../lib/gigs";
+
+    const today = dayString(new Date());
+    const upcoming = document.getElementById("gig-upcoming");
+    const past = document.getElementById("gig-past");
+
+    // Listan är sorterad stigande, så prepend ger senast spelade överst bland de passerade
+    upcoming?.querySelectorAll<HTMLElement>("[data-gig-date]").forEach((el) => {
+      const day = gigDay(el.dataset.gigDate ?? "");
+      if (!day || day >= today) return;
+      if (el.dataset.gigNoPast !== undefined || !past) {
+        el.remove();
+      } else {
+        el.classList.add("gig-past");
+        past.prepend(el);
+      }
     });
-    if (!document.querySelector("[data-gig-date]")) {
+
+    // Behåll bara de senaste — de äldsta ligger sist
+    past?.querySelectorAll<HTMLElement>("[data-gig-date]").forEach((el, i) => {
+      if (i >= MAX_PAST_GIGS) el.remove();
+    });
+
+    if (!upcoming?.querySelector("[data-gig-date]")) {
       document.getElementById("inga-spelningar")?.classList.remove("hidden");
     }
   </script>
