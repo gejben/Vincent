@@ -21,8 +21,16 @@ export default defineType({
     }),
     defineField({
       name: 'contactEmail',
-      title: 'Kontakt-email',
+      title: 'Bokningsmail',
       type: 'string',
+      description: 'Visas under "Bokning" i kontaktsektionen. Kontaktformuläret skickas till en egen adress och påverkas inte av det här fältet.',
+      validation: (Rule) => Rule.email(),
+    }),
+    defineField({
+      name: 'contactPhone',
+      title: 'Telefonnummer',
+      type: 'string',
+      description: 'Visas under "Telefon" i kontaktsektionen. Skriv det som det ska synas, t.ex. 0722-96 84 19.',
     }),
     defineField({
       name: 'pressImages',

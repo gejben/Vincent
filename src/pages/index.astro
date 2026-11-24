@@ -94,6 +94,12 @@ const documentaryVideoUrl = settings?.documentaryVideo || fallbackDocumentary;
 const documentaryVideoId = getYouTubeId(documentaryVideoUrl);
 const youtubeVideos = settings?.youtubeVideos?.length > 0 ? settings.youtubeVideos : fallbackYoutubeVideos;
 
+// ── Kontaktuppgifter: från Sanity, med de gamla värdena som reserv ──
+const contactEmail = settings?.contactEmail?.trim() || "info@vincentjedselius.se";
+const contactPhone = settings?.contactPhone?.trim() || "0722-96 84 19";
+// tel:-länken ska bara innehålla siffror (och ett eventuellt inledande +)
+const contactPhoneHref = contactPhone.replace(/(?!^\+)\D/g, "");
+
 // ── Helpers ──
 function getSpotifyEmbedUrl(url: string) {
   if (!url) return "";
@@ -452,14 +458,14 @@ const structuredData = {
         <div class="flex flex-col justify-center space-y-6">
           <div>
             <h3 class="text-sm font-medium uppercase tracking-wider text-charcoal-600 mb-2">Bokning</h3>
-            <a href="mailto:info@vincentjedselius.se" class="text-bone-200 hover:text-forest-500 transition-colors">
-              info@vincentjedselius.se
+            <a href={`mailto:${contactEmail}`} class="text-bone-200 hover:text-forest-500 transition-colors">
+              {contactEmail}
             </a>
           </div>
           <div>
             <h3 class="text-sm font-medium uppercase tracking-wider text-charcoal-600 mb-2">Telefon</h3>
-            <a href="tel:0722968419" class="text-bone-200 hover:text-forest-500 transition-colors">
-              0722-96 84 19
+            <a href={`tel:${contactPhoneHref}`} class="text-bone-200 hover:text-forest-500 transition-colors">
+              {contactPhone}
             </a>
           </div>
           <div>

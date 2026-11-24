@@ -25,6 +25,11 @@ export default {
       type: "string",
     },
     {
+      name: "contactPhone",
+      title: "Contact Phone",
+      type: "string",
+    },
+    {
       name: "pressImages",
       title: "Press Images",
       type: "array",
