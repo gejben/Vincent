@@ -405,6 +405,9 @@ const structuredData = {
           action="https://formsubmit.co/17d6dbe2cefc62924baa792c82e45fe5"
           method="POST"
           class="space-y-5"
+          data-contact-form
+          data-ajax-action="https://formsubmit.co/ajax/17d6dbe2cefc62924baa792c82e45fe5"
+          data-contact-email={contactEmail}
         >
           <input type="hidden" name="_subject" value="Nytt meddelande från vincentjedselius.se" />
           <input type="hidden" name="_captcha" value="false" />
@@ -452,6 +455,8 @@ const structuredData = {
           >
             Skicka
           </button>
+
+          <p data-contact-status role="status" aria-live="polite" class="hidden text-sm rounded-lg px-4 py-3 border"></p>
         </form>
 
         <!-- Contact info -->
@@ -476,4 +481,60 @@ const structuredData = {
       </div>
     </div>
   </section>
+
+  <script>
+    // Skickar kontaktformuläret via fetch så att besökaren får ett eget
+    // felmeddelande (med mejladressen) om formulärtjänsten ligger nere,
+    // i stället för tjänstens felsida. Utan JS postas formuläret som vanligt.
+    const form = document.querySelector<HTMLFormElement>("[data-contact-form]");
+    const status = form?.querySelector<HTMLElement>("[data-contact-status]");
+    const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+    if (form && status && button) {
+      const email = form.dataset.contactEmail ?? "";
+      const buttonLabel = button.textContent;
+
+      const showStatus = (ok: boolean) => {
+        status.replaceChildren();
+        if (ok) {
+          status.textContent = "Tack! Ditt meddelande är skickat.";
+        } else {
+          const link = document.createElement("a");
+          link.href = `mailto:${email}`;
+          link.textContent = email;
+          link.className = "underline";
+          status.append("Meddelandet kunde inte skickas just nu. Mejla gärna direkt till ", link, " i stället.");
+        }
+        status.className = `text-sm rounded-lg px-4 py-3 border ${
+          ok ? "border-forest-600 text-bone-100" : "border-red-400/60 text-red-200"
+        }`;
+      };
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        button.textContent = "Skickar…";
+        status.className = "hidden";
+
+        let ok = false;
+        try {
+          const response = await fetch(form.dataset.ajaxAction!, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(Object.fromEntries(new FormData(form))),
+            signal: AbortSignal.timeout(15000),
+          });
+          const result = await response.json();
+          ok = response.ok && String(result.success) === "true";
+        } catch {
+          ok = false;
+        }
+
+        if (ok) form.reset();
+        showStatus(ok);
+        button.disabled = false;
+        button.textContent = buttonLabel;
+      });
+    }
+  </script>
 </Layout>
